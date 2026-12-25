@@ -17,6 +17,7 @@ class CheckResult:
     dns_ip: Optional[str]
     port_open: Optional[bool]
     checked_at: str
+    health_status: str = "Unknown"
     error: Optional[str] = None
 
     def to_dict(self) -> dict:
@@ -95,6 +96,28 @@ def check_tcp_port(host: str, port: Optional[int], timeout_seconds: float = 1.0)
     except (OSError, socket.timeout):
         return False
 
+def get_health_status(
+    online: bool,
+    latency_ms: Optional[float],
+    packet_loss: Optional[float],
+) -> str:
+
+    if not online:
+        return "Offline"
+
+    if packet_loss is not None and packet_loss >= 50:
+        return "Poor"
+
+    if latency_ms is not None and latency_ms >= 300:
+        return "Poor"
+
+    if packet_loss is not None and packet_loss > 0:
+        return "Unstable"
+
+    if latency_ms is not None and latency_ms >= 150:
+        return "Unstable"
+
+    return "Healthy"
 
 def check_target(host: str, port: Optional[int] = None) -> CheckResult:
     """Run DNS, ping and an optional single-port TCP check for one configured target."""
@@ -103,6 +126,12 @@ def check_target(host: str, port: Optional[int] = None) -> CheckResult:
     online, latency_ms, packet_loss, ping_error = ping_host(host)
     port_open = check_tcp_port(host, port)
 
+    health_status = get_health_status(
+        online,
+        latency_ms,
+        packet_loss,
+)
+
     errors = [message for message in (dns_error, ping_error) if message]
     return CheckResult(
         online=online,
@@ -110,6 +139,7 @@ def check_target(host: str, port: Optional[int] = None) -> CheckResult:
         packet_loss=packet_loss,
         dns_ip=dns_ip,
         port_open=port_open,
+        health_status=health_status,
         checked_at=checked_at,
         error=" | ".join(errors) if errors else None,
     )

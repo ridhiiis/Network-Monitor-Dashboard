@@ -21,8 +21,13 @@ function setCard(result) {
   card.classList.remove('loading', 'online', 'offline');
   card.classList.add(result.online ? 'online' : 'offline');
 
+  
   const badge = card.querySelector('.status-badge');
-  badge.textContent = result.online ? 'Online' : 'Offline';
+  badge.textContent = result.health_status || 'Unknown';
+  badge.className = 'status-badge';
+  badge.classList.add(
+    `health-${(result.health_status || 'unknown').toLowerCase()}`
+);
 
   card.querySelector('[data-field="latency"]').textContent = text(result.latency_ms, ' ms');
   card.querySelector('[data-field="loss"]').textContent = text(result.packet_loss, '%');

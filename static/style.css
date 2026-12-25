@@ -34,6 +34,25 @@ h3 { margin-bottom: 4px; font-size: 19px; }
 .status-badge { height: fit-content; border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 6px 9px; font-size: 12px; font-weight: 800; }
 .online .status-badge { color: #80f1c3; background: rgba(52,211,153,.09); }
 .offline .status-badge { color: #ff9dad; background: rgba(251,113,133,.09); }
+.status-badge.health-healthy {
+  color: #80f1c3;
+  background: rgba(52, 211, 153, .09);
+}
+
+.status-badge.health-unstable {
+  color: #fcd34d;
+  background: rgba(251, 191, 36, .10);
+}
+
+.status-badge.health-poor {
+  color: #ff9dad;
+  background: rgba(251, 113, 133, .10);
+}
+
+.status-badge.health-offline {
+  color: #ff9dad;
+  background: rgba(251, 113, 133, .10);
+}
 dl { display: grid; gap: 10px; margin: 22px 0 15px; }
 dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding-bottom: 9px; border-bottom: 1px solid rgba(255,255,255,.07); }
 dt { color: #8194ad; font-size: 13px; }
