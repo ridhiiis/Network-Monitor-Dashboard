@@ -1,162 +1,146 @@
-# Small Business Network Monitor
+# Network Monitoring Dashboard
 
-A lightweight Python network-monitoring dashboard built with **Flask + SQLite + HTML/CSS/JavaScript**.
+A Flask-based network monitoring dashboard that monitors network connectivity and displays real-time network performance metrics through a web interface.
 
-It is designed as a practical portfolio project that shows **networking, Python, dashboard development and troubleshooting** in one place.
+This project is based on the open-source work by [ChangLeo1](https://github.com/ChangLeo1/Network-Monitor-Dashboard), with additional enhancements and customizations.
 
-## What it checks
+## Features
 
-For every device or host you add, the app can show:
+- **Network Monitoring:** Monitor multiple network targets using hostnames and IP addresses.
+- **Connectivity Checks:** Check whether configured network targets are reachable.
+- **DNS Resolution:** Resolve hostnames into IP addresses.
+- **Latency Monitoring:** Measure and display network response time.
+- **Packet Loss Monitoring:** Track packet loss percentages.
+- **TCP Port Checking:** Check whether a specified TCP port is open or closed.
+- **Network Health Indicator:** Classify network conditions as Healthy, Unstable, Poor, or Offline based on latency and packet loss.
+- **Visual Status Indicators:** Display colour-coded health badges.
+- **Uptime Tracking:** View network availability percentages.
+- **Historical Monitoring:** View latency and packet-loss trends through charts.
+- **Multiple Targets:** Add and remove network targets through the dashboard.
 
-- **Availability** — whether the host replies to ping
-- **Latency** — average ping response time in milliseconds
-- **Packet loss** — percentage of ping packets that do not return
-- **DNS resolution** — the IP address returned for a hostname such as `google.com`
-- **TCP port status** — whether one configured service port accepts a connection
-- **Recent uptime** — percentage of successful checks from the latest stored measurements
-- **History** — measurements saved in SQLite for later analysis
-- **Latency over time chart** — a time-series view of response-time changes
-- **Packet loss over time chart** — a time-series view of reliability changes
+## Technologies Used
 
-The dashboard automatically rechecks targets every 30 seconds while the page is open. Each completed check is saved to SQLite, then the selected target's latest measurements are redrawn in the two history charts.
+- Python
+- Flask
+- JavaScript
+- HTML
+- CSS
+- SQLite
+- Git and GitHub
+- Pytest
 
-## Performance history charts
-
-The **Performance history** section lets you select any configured target and review up to the latest 60 stored checks.
-
-The latency chart shows:
-
-- latest latency
-- average latency across the displayed history
-- peak latency
-- response-time trend over time
-
-The packet-loss chart shows:
-
-- latest packet loss
-- average packet loss
-- peak packet loss
-- reliability trend on a fixed 0–100% scale
-
-The charts are drawn with browser-native SVG and JavaScript, so no external charting library is required.
-
-## Example use
-
-A small office could add:
-
-| Device | Host | Optional port | What it tells you |
-|---|---|---:|---|
-| Router | `192.168.1.1` | — | Is the gateway reachable? |
-| NAS | `192.168.1.10` | `445` | Is the NAS online and is SMB reachable? |
-| Printer | `192.168.1.20` | `9100` | Is the printer online and is its print service reachable? |
-| Website | `google.com` | `443` | Do DNS, internet access and HTTPS connectivity work? |
-
-> Local addresses such as `192.168.x.x` can only be checked when this app is running on a computer connected to that same network.
-
-## How it works
+## Project Structure
 
 ```text
-Browser Dashboard
-       |
-       v
-Flask Web App
-       |
-       +--> DNS lookup (Python socket)
-       +--> Ping test (system ping command)
-       +--> TCP port check (Python socket)
-       |
-       v
-SQLite Database
-       |
-       +--> targets
-       +--> measurement history
-       |
-       v
-History API
-       |
-       v
-SVG time-series charts
+Network-Monitor-Dashboard/
+│
+├── app.py
+├── monitor.py
+├── db.py
+├── templates/
+├── static/
+│   ├── app.js
+│   └── style.css
+├── tests/
+├── requirements.txt
+└── README.md
 ```
 
-## Run it on Windows / macOS / Linux
+## Acknowledgements
+
+This project is originally developed by **[ChangLeo1](https://github.com/ChangLeo1)**.
+
+I forked the original repository [Network-Monitor-Dashboard](https://github.com/ChangLeo1/Network-Monitor-Dashboard) and extended it with additional features and improvements as part of my learning and development in Python, Flask, and computer networking.
+
+All credit for the original implementation and project foundation goes to the original author. My contributions are documented in this fork.
+## Installation and Setup
+
+### 1. Clone the repository
 
 ```bash
-python -m venv .venv
+git clone https://github.com/ridhiiis/Network-Monitor-Dashboard.git
+cd Network-Monitor-Dashboard
 ```
 
-Activate the environment:
+### 2. Create a virtual environment
 
-**Windows PowerShell**
+```bash
+python -m venv venv
+```
+
+### 3. Activate the virtual environment
+
+**Windows PowerShell:**
 
 ```powershell
-.venv\Scripts\Activate.ps1
+.\venv\Scripts\Activate.ps1
 ```
 
-**macOS / Linux**
-
-```bash
-source .venv/bin/activate
-```
-
-Install packages and start the dashboard:
+### 4. Install dependencies
 
 ```bash
 pip install -r requirements.txt
+```
+
+### 5. Run the application
+
+```bash
 python app.py
 ```
 
-Open:
+### 6. Open the dashboard
+
+Visit:
 
 ```text
 http://127.0.0.1:5000
 ```
 
-The SQLite database is created automatically on first run.
+## Network Health Classification
 
-## Test it
+The dashboard includes a custom network health classification feature.
+
+| Status | Condition |
+|---|---|
+| Healthy | No packet loss and latency below 150 ms |
+| Unstable | Packet loss above 0% or latency of at least 150 ms |
+| Poor | Packet loss of at least 50% or latency of at least 300 ms |
+| Offline | Network target is unreachable |
+
+*Note: These are project-defined thresholds for basic health classification, not universal networking standards.*
+
+## Running Tests
+
+Run the test suite using:
 
 ```bash
-pytest -q
+pytest
 ```
 
-## Project structure
+## Custom Enhancements
 
-```text
-Network-Monitor-Dashboard/
-├── app.py              # Flask routes, live-status API and history API
-├── monitor.py          # ping, DNS and TCP checks
-├── db.py               # SQLite operations
-├── schema.sql          # database schema
-├── templates/
-│   └── index.html      # dashboard page and chart containers
-├── static/
-│   ├── app.js          # live refresh + SVG chart rendering
-│   └── style.css       # responsive UI and chart styling
-├── tests/
-│   └── test_app.py
-├── requirements.txt
-└── README.md
-```
+The following enhancement was implemented in my fork:
 
-## What I learned / demonstrated
+- Added network health classification using latency and packet-loss measurements.
+- Integrated health status into the monitoring results.
+- Updated the dashboard to display dynamic health badges.
+- Added colour-coded indicators for different network conditions.
+- Maintained compatibility with existing functionality and verified the test suite.
 
-- Python networking with `socket`
-- ICMP-style reachability testing through the operating system `ping` utility
-- TCP connectivity checks
-- DNS troubleshooting
-- Flask backend and JSON API development
-- SQLite data storage and time-series history retrieval
-- Frontend JavaScript for live dashboard updates
-- SVG time-series data visualisation without an external chart dependency
-- Turning raw network measurements into an interface useful for troubleshooting
+## Original Project and Attribution
 
-## Good next upgrades
+This project is forked from:
 
-- Alert rules after repeated failures or high packet loss
-- Email/Slack notifications
-- SNMP monitoring for switches and routers
-- Cisco device metrics and interface status
-- Windows Server monitoring
-- Export measurements to CSV
-- Authentication for business use
-- Docker deployment
+[ChangLeo1/Network-Monitor-Dashboard](https://github.com/ChangLeo1/Network-Monitor-Dashboard)
+
+The original project structure and existing functionality are retained, with additional modifications and enhancements made in this fork.
+
+## Author
+
+**Ridhi Sukhani**
+
+GitHub: [@ridhiiis](https://github.com/ridhiiis)
+
+---
+
+*This project is being enhanced as part of my learning in Python, networking concepts, and software development.*
